@@ -1,0 +1,540 @@
+/* 三色晴空 (tricolour-sky) — L3：token 表达不了的造型。
+ *
+ * 这一层只画四种东西，全篇一个母题：**三色并排的一道**（蓝 → 金 → 紫）。
+ *   窗口左缘的「书口刷色」（侧栏 2px 竖条）
+ *   选中会话左侧那道颜料轨（2.5px，只有选中的那一行才有）
+ *   会话标题下的一枚三色小样（64×3）
+ *   输入卡聚焦时底边浮出来的三色细线
+ * 除了这个母题，剩下的只是"纸"：细墨边、内高光、几乎没有投影、不做大范围模糊。
+ * 能用 token 表达的都不写选择器。
+ */
+
+:root {
+  /* 三色：群青 / 藤黄 / 紫，加它们各自的深浅。 */
+  --three-blue: #2f5c9e;
+  --three-blue-lift: #4d7cbf;
+  --three-blue-deep: #24497f;
+  --three-gold: #d8a33c;
+  --three-gold-deep: #a4741a;
+  --three-violet: #6b57a6;
+  --three-violet-lift: #8873c4;
+
+  --three-paper: rgba(252, 253, 255, .80);
+  --three-paper-solid: #fcfdff;
+  --three-edge: rgba(29, 36, 51, .13);
+  --three-edge-strong: rgba(29, 36, 51, .22);
+  --three-ink: #1d2433;
+  /* 深底上的字：提示气泡、代码块这类「深墨印」里的正文。 */
+  --three-ink-on-dark: #eef3fc;
+  --three-ink-soft: #4a5568;
+  --three-hover-bg: rgba(47, 92, 158, .08);
+  --three-selected-bg: rgba(47, 92, 158, .13);
+  --three-hi: rgba(255, 255, 255, .72);
+  --three-veil: rgba(47, 92, 158, .10);
+  --three-warm: rgba(216, 163, 60, .12);
+  --three-panel-shadow: 0 12px 30px rgba(29, 36, 51, .13), 0 1px 3px rgba(29, 36, 51, .08);
+
+  /* 一道三色，竖排。整个皮肤反复用这一个值，
+   * 从 2px 到 64px 都是同一块颜色，缩到多细都还认得出是哪三色。 */
+  --three-strip: linear-gradient(180deg, var(--three-blue) 0 33.34%, var(--three-gold) 33.34% 66.67%, var(--three-violet) 66.67% 100%);
+  --three-strip-x: linear-gradient(90deg, var(--three-blue) 0 33.34%, var(--three-gold) 33.34% 66.67%, var(--three-violet) 66.67% 100%);
+}
+
+body[data-ds-dark-theme] {
+  --three-blue: #7fb1ee;
+  --three-blue-lift: #9cc0f2;
+  --three-blue-deep: #4b77b4;
+  --three-gold: #e6bd6d;
+  --three-gold-deep: #b98a35;
+  --three-violet: #bda9f2;
+  --three-violet-lift: #d2c3f7;
+
+  --three-paper: rgba(27, 34, 58, .74);
+  --three-paper-solid: #171d34;
+  --three-edge: rgba(230, 235, 248, .13);
+  --three-edge-strong: rgba(230, 235, 248, .24);
+  --three-ink: #e6ebf8;
+  --three-ink-soft: #b3bdd4;
+  --three-hover-bg: rgba(127, 177, 238, .12);
+  --three-selected-bg: rgba(127, 177, 238, .18);
+  --three-hi: rgba(255, 255, 255, .10);
+  --three-veil: rgba(127, 177, 238, .09);
+  --three-warm: rgba(230, 189, 109, .12);
+  --three-panel-shadow: 0 14px 34px rgba(0, 0, 0, .46), 0 1px 3px rgba(0, 0, 0, .3);
+}
+
+/* ── 取景 ─────────────────────────────────────────────────────────────
+ * 插画三比二，重心在两条腿上：左边那位在 26%、右边那位在 80%。
+ * 把取景框钉在 50% / 40%，宽窗裁两侧、扁窗裁天，两只脚和画架都留得住；
+ * 夜色版（同一张图调色）高光低、云顶亮，往下再让两格，脸不贴顶栏。 */
+[data-dsh-skin-layer="background"] img {
+  object-position: 50% 40%;
+}
+
+body[data-ds-dark-theme] [data-dsh-skin-layer="background"] img {
+  object-position: 50% 44%;
+}
+
+/* 遮罩层：第一层是清单里的 scrim，第二层直接拿 --dsw-skin-scrim 当 alpha。
+ * 滑杆在 0 时这层完全透明、不产生额外绘制；拉高时插画变淡，面板同时变薄，
+ * 两头都读得清——官方露给用户的可调项必须真的接上，否则那个控件是骗人的。 */
+[data-dsh-skin-layer="background"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(246, 249, 253, var(--dsw-skin-scrim, 0)) 0%, rgba(240, 245, 252, var(--dsw-skin-scrim, 0)) 100%);
+}
+
+body[data-ds-dark-theme] [data-dsh-skin-layer="background"]::after {
+  background-image:
+    linear-gradient(180deg, rgba(11, 15, 32, var(--dsw-skin-scrim, 0)) 0%, rgba(9, 12, 26, var(--dsw-skin-scrim, 0)) 100%);
+}
+
+/* 窗口底板：应用给根容器压了一层 50% 的暖白（`.mP3x-q_frame` = rgba(255,248,241,.5)）。
+ * 它是聊天页那层柔光本身，撤不得——撤掉之后正文直接压在原画上，整页变"纯透明"。
+ * 这里换成偏冷的画布白，并在顶沿加一道 130px 的白雾：
+ * 原图最上面是深到近黑的蓝天，深墨标题压上去会糊；这道雾像逆光里的空气，读得清字，
+ * 又不至于在上沿封出一条"多出来的横带"。深色版不要这道雾——夜色本来就是深的。 */
+[data-dsh-frame] {
+  background-color: rgba(247, 250, 255, .48);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .44) 0%, rgba(255, 255, 255, .10) 76px, rgba(255, 255, 255, 0) 132px);
+}
+
+body[data-ds-dark-theme] [data-dsh-frame] {
+  background-color: rgba(8, 12, 26, .26);
+  background-image: none;
+}
+
+/* 会话列的纸：整块比窗口底板再压一层。
+ * 插画在这层底下还看得见天光与云，但正文落进去不再和云打架——
+ * 深色版让夜色继续露出来，只把对比度收窄一点。 */
+[data-dsh-surface="conversation"] {
+  background-color: rgba(248, 251, 255, .32);
+  background-image: linear-gradient(90deg, rgba(248, 251, 255, .12) 0%, rgba(248, 251, 255, .09) 52%, rgba(248, 251, 255, .02) 78%, rgba(248, 251, 255, 0) 100%);
+}
+
+body[data-ds-dark-theme] [data-dsh-surface="conversation"] {
+  background-color: rgba(9, 13, 30, .19);
+  background-image: linear-gradient(90deg, rgba(9, 13, 30, .24) 0%, rgba(9, 13, 30, .19) 54%, rgba(9, 13, 30, .04) 80%, rgba(9, 13, 30, 0) 100%);
+}
+
+
+/* 环境光层本身要沉到正文之下。
+ * 皮肤中心把它挂在 z-index:30——那是"盖在所有面板之上"的位置，
+ * 于是两片光晕连按钮、连说明文字一起洗淡，整屏像蒙了层雾。
+ * 压到 -1：背景之上、正文之下，光只落在画上。 */
+[data-dsh-skin-layer="ambient"] {
+  z-index: -1 !important;
+}
+
+/* 环境光：右上那团紫（云影），中下那摊藤黄（地面上泼开的颜料）。
+ * 只是两层柔光，不占交互，也没有动画。 */
+[data-dsh-skin-layer="ambient"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(54% 44% at 82% 6%, rgba(107, 87, 166, .20) 0%, transparent 72%),
+    radial-gradient(62% 40% at 46% 100%, rgba(216, 163, 60, .16) 0%, transparent 74%);
+  opacity: .9;
+}
+
+body[data-ds-dark-theme] [data-dsh-skin-layer="ambient"]::after {
+  background-image:
+    radial-gradient(56% 46% at 84% 4%, rgba(107, 87, 166, .26) 0%, transparent 70%),
+    radial-gradient(66% 42% at 46% 100%, rgba(232, 172, 84, .18) 0%, transparent 72%);
+}
+
+/* ── 侧边栏 ────────────────────────────────────────────────────────
+ * 左缘那道 2px 是画册的书口刷色：三层颜色竖着排下来，窗宽多少它就有多长。
+ * 靠里的一侧压一点点暗，侧栏才有厚度，不像贴在画上的一块纸。
+ * 用 background-image 分层画，不占伪元素。 */
+:is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) {
+  border-right: .5px solid var(--three-edge);
+  background-image:
+    var(--three-strip),
+    linear-gradient(180deg, transparent 62%, var(--three-veil) 100%);
+  background-size: 2px 100%, 100% 100%;
+  background-position: left top, left top;
+  background-repeat: no-repeat, no-repeat;
+  box-shadow: inset -16px 0 24px -22px rgba(29, 36, 51, .44);
+}
+
+body[data-ds-dark-theme] :is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) {
+  box-shadow: inset -16px 0 24px -22px rgba(0, 0, 0, .62);
+}
+
+/* 会话行：左边留出 2.5px 的轨道位，选中时那道颜料轨才立得起来。 */
+:is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) [role="treeitem"] {
+  position: relative;
+  border-radius: var(--dsw-radius-sm);
+  transition: background-color .15s ease, color .15s ease;
+}
+
+/* 颜料轨：只有选中的那一行才有。从中间长出来，像刚刮上去的一道。
+ * 柔和的三色渐变在这里会糊成一团灰，所以必须是硬分段——三段各占三分之一。 */
+:is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) [role="treeitem"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 2.5px;
+  border-radius: 2px;
+  background-image: var(--three-strip);
+  opacity: 0;
+  transform: scaleY(.28);
+  transform-origin: 50% 50%;
+  transition: opacity .16s ease, transform .22s cubic-bezier(.2, .9, .3, 1.15);
+}
+
+:is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) [role="treeitem"]:hover {
+  background-color: var(--three-hover-bg);
+}
+
+:is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) [role="treeitem"]:hover::before {
+  opacity: .34;
+  transform: scaleY(.56);
+}
+
+:is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) [role="treeitem"][aria-selected="true"],
+:is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) [role="treeitem"][data-selected="true"] {
+  background-color: var(--three-selected-bg);
+  font-weight: 600;
+}
+
+:is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) [role="treeitem"][aria-selected="true"]::before,
+:is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) [role="treeitem"][data-selected="true"]::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+/* 新建会话：整块群青，下沿压一道藤黄——像一块刚上好色、还没干透的颜料。
+ * 不做斜向渐变、不做外发光，边缘是硬的。 */
+[data-dsh-part="new-session"] {
+  border: 0;
+  color: #fff;
+  background-image: linear-gradient(180deg, var(--three-blue-lift) 0%, var(--three-blue) 46%, var(--three-blue-deep) 100%);
+  box-shadow:
+    0 3px 12px rgba(36, 73, 127, .26),
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    inset 0 -2px 0 var(--three-gold);
+  transition: transform .15s ease, box-shadow .18s ease, filter .15s ease;
+}
+
+[data-dsh-part="new-session"]:hover {
+  transform: translateY(-1px);
+  filter: saturate(1.06) brightness(1.03);
+  box-shadow:
+    0 6px 18px rgba(36, 73, 127, .32),
+    inset 0 1px 0 rgba(255, 255, 255, .38),
+    inset 0 -2px 0 var(--three-gold);
+}
+
+[data-dsh-part="new-session"]:active {
+  transform: translateY(0);
+}
+
+body[data-ds-dark-theme] [data-dsh-part="new-session"] {
+  color: #0b1124;
+  box-shadow:
+    0 3px 12px rgba(0, 0, 0, .42),
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    inset 0 -2px 0 var(--three-gold-deep);
+}
+
+/* ── 会话头 ───────────────────────────────────────────────────────
+ * 一条极淡的分隔线，标题底下压一枚 64×3 的三色小样——
+ * 画册每一章开头都有一块这样的色标。 */
+[data-dsh-surface="session-header"] {
+  position: relative;
+  border-bottom: .5px solid var(--three-edge);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .10) 100%);
+}
+
+[data-dsh-surface="session-header"]::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  bottom: 0;
+  width: 64px;
+  height: 3px;
+  border-radius: 0 2px 2px 0;
+  pointer-events: none;
+  background-image: var(--three-strip-x);
+  opacity: .82;
+}
+
+body[data-ds-dark-theme] [data-dsh-surface="session-header"] {
+  background-image: none;
+}
+
+body[data-ds-dark-theme] [data-dsh-surface="session-header"]::after {
+  opacity: .9;
+}
+
+/* ── 气泡 / 提示：一枚盖在画上的深墨印 ────────────────────────────────
+ * 官方提示气泡的字色是写死的 #fff，皮肤中心还会把别的皮肤的
+ * [role="tooltip"]{color:#fff} 一起挂上。所以**底必须一直留在深色那一侧**：
+ * 把 --dsw-alias-tooltip-bg 调浅，等于白字压白纸，字就没了。
+ * 这里两个模式统一按「深墨底 + 浅字」：底用 skin.css 那个令牌（两模式都给深色），
+ * 字显式落成浅墨，快捷键帽给一档藤黄。
+ * 皮肤中心会给整张表加 html[data-dsh-skin="tricolour-sky"] 前缀，
+ * 所以这里的 [role="tooltip"] 比官方的 .haSm5q_kindSlot [role="tooltip"] 多一层，能压住它。 */
+[role="tooltip"] {
+  background-color: var(--dsw-alias-tooltip-bg);
+  color: var(--three-ink-on-dark);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 9px;
+  box-shadow:
+    0 10px 24px rgba(11, 15, 32, .34),
+    0 1px 2px rgba(11, 15, 32, .22);
+  backdrop-filter: blur(8px) saturate(112%);
+}
+
+[role="tooltip"] :is(kbd, [class*="_key_"]) {
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 4px;
+  background-color: var(--dsw-alias-tooltip-key-bg, rgba(255, 255, 255, .13));
+  color: #f2dfae;
+  font-weight: 500;
+}
+
+/* ── 窗口顶栏 ─────────────────────────────────────────────────────
+ * 这里什么都不铺：插画一直延伸到窗口上沿，标题直接落在画上（浅色由底板那道白雾托着）。
+ * 右上角窗口键底下那块不透明的系统色是原生控制区画的，CSS 既改不掉也盖不住，
+ * 只在极上沿占 130px，不去和它抢。 */
+
+/* ── 输入区 ───────────────────────────────────────────────────────
+ * 一张 20px 圆角的画布卡：1px 墨边、内高光、极浅的影。
+ * 聚焦时底边浮出一道 3px 的三色细线（用 ::before：应用自己在 .cardWorkspaceTrigger:after 上画虚线框，两者不能抢同一个伪元素）——整屏只有交互发生的那一刻才亮这个母题。 */
+[data-composer-card="true"] {
+  position: relative;
+  border: 1px solid var(--three-edge);
+  border-radius: 20px;
+  background-color: var(--dsw-specific-input-major);
+  box-shadow: 0 4px 16px rgba(29, 36, 51, .10), inset 0 1px 0 var(--three-hi);
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+
+[data-composer-card="true"]::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 2px;
+  pointer-events: none;
+  background-image: var(--three-strip-x);
+  opacity: 0;
+  transform: scaleX(.6);
+  transition: opacity .18s ease, transform .22s ease;
+}
+
+[data-composer-card="true"]:focus-within {
+  border-color: var(--three-edge-strong);
+  box-shadow:
+    0 0 0 3px var(--three-hover-bg),
+    0 6px 20px rgba(29, 36, 51, .12),
+    inset 0 1px 0 var(--three-hi);
+}
+
+[data-composer-card="true"]:focus-within::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+body[data-ds-dark-theme] [data-composer-card="true"] {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .42), inset 0 1px 0 var(--three-hi);
+}
+
+[data-dsh-part="composer-chip"] {
+  background-color: var(--three-hover-bg);
+  color: var(--three-blue-deep);
+  border: 1px solid var(--three-edge);
+}
+
+body[data-ds-dark-theme] [data-dsh-part="composer-chip"] {
+  color: var(--three-blue);
+}
+
+/* 任务面板：配件板子会给它 13px 的圆角，这里再钉紧一档；
+ * 列表窗口按行高整数倍收，避免最后一行被切一半（180px 会切在第 7 行中间）。 */
+[data-phase="active"] [data-slot="conversation.input.dock"] > [data-testid="todo-panel"] {
+  border-radius: 11px !important;
+}
+
+[data-phase="active"] [data-slot="conversation.input.dock"] > [data-testid="todo-panel"] ul {
+  max-height: 168px;
+}
+
+/* ── 会话区 ───────────────────────────────────────────────────────
+ * 分两种页：
+ *   对话页有输入卡，插画就在这时看，正文压在云上也读得清——不铺纸、不糊背景。
+ *   插件 / 技能中心 / 任务看板 / 记忆这些页面是满屏列表，没有输入卡，正文整列铺开，
+ *   直接压在画上就全糊。
+ *   这一版给它们一层**薄纱**：整页一个面，没有边框、没有投影、没有模糊。
+ *   它下面还有窗口底板那层 .46 白，两层叠起来才是屏幕上看到的浓度，
+ *   所以这里的值不能照抄对话页的观感去估。
+ *   卡片自己那层白底同时压成透明，否则又变成纸上的第二层、第三层色。
+ *   判定用「有没有输入卡」，以后新增的页面自动落进来。
+ *   注意：不能用 body:has(… :has(…))，:has() 不能嵌套，整条规则会被丢弃。 */
+[data-dsh-surface="conversation"]:not(:has([data-dsh-part="composer-input"])) {
+  background-color: rgba(250, 252, 255, .34);
+  --dsw-alias-bg-layer-1: transparent;
+  --dsw-alias-bg-layer-2: transparent;
+  --dsw-alias-bg-layer-3: transparent;
+  --dsw-alias-bg-layer-4: transparent;
+}
+
+body[data-ds-dark-theme] [data-dsh-surface="conversation"]:not(:has([data-dsh-part="composer-input"])) {
+  background-color: rgba(16, 21, 42, .40);
+}
+
+body:not(:has([data-dsh-part="composer-input"])) [data-dsh-surface="sidebar"] {
+  background-color: rgba(250, 252, 255, .955);
+}
+
+body[data-ds-dark-theme]:not(:has([data-dsh-part="composer-input"])) [data-dsh-surface="sidebar"] {
+  background-color: rgba(16, 21, 42, .96);
+}
+
+/* 插件卡片是一行一行的透明底：没有底色就没有边界，悬停也没反馈。
+ * 给整行一层极薄的纸（.26），行就成立，页面还是那一个面；悬停再加厚到 .54。 */
+[data-plugin-panel] li {
+  border-radius: 19px;
+  background-color: rgba(252, 253, 255, .26);
+  transition: background-color .14s ease;
+}
+
+[data-plugin-panel] li:hover {
+  background-color: rgba(252, 253, 255, .54);
+}
+
+body[data-ds-dark-theme] [data-plugin-panel] li {
+  background-color: rgba(255, 255, 255, .04);
+}
+
+body[data-ds-dark-theme] [data-plugin-panel] li:hover {
+  background-color: rgba(255, 255, 255, .09);
+}
+
+/* 代码块：一块比正文更实的纸，左缘压一道紫——像稿纸边上那根装订线。
+ * 底色来自 --dsw-alias-markdown-code-block（见 skin.css），这里只加造型。 */
+[data-dsh-part="message-body"] pre {
+  border: 1px solid var(--three-edge);
+  border-left: 2px solid var(--three-violet-lift);
+  border-radius: var(--dsw-radius-md);
+  box-shadow: inset 0 1px 0 var(--three-hi);
+}
+
+/* ── 浮层 ─────────────────────────────────────────────────────────
+ * 菜单、列表、对话框：实一点的纸 + 细边 + 一层影，弹入时只走一次动画。
+ * 全篇唯一一处 backdrop-filter 落在对话框上，面积就是一个面板，且不参与动画。 */
+[role="menu"],
+[role="listbox"] {
+  background-color: var(--dsw-specific-menu);
+  border: 1px solid var(--three-edge);
+  box-shadow: var(--three-panel-shadow), inset 0 1px 0 var(--three-hi);
+  animation: three-rise .16s ease-out both;
+}
+
+[role="menuitem"],
+[role="option"] {
+  transition: background-color .14s ease, color .14s ease;
+}
+
+[role="menuitem"]:hover,
+[role="option"]:hover {
+  background-color: var(--three-hover-bg);
+}
+
+[role="menuitem"][aria-checked="true"],
+[role="option"][aria-selected="true"],
+[role="menuitemradio"][aria-checked="true"] {
+  background-color: var(--three-selected-bg);
+}
+
+[role="dialog"] {
+  border: 1px solid var(--three-edge);
+  border-radius: var(--dsw-radius-panel);
+  box-shadow: var(--three-panel-shadow);
+  backdrop-filter: blur(12px) saturate(118%);
+}
+
+[data-dsh-surface="settings"] {
+  border-radius: var(--dsw-radius-panel);
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--three-blue-deep);
+  box-shadow: inset 0 -2px 0 var(--three-gold);
+}
+
+body[data-ds-dark-theme] [role="tab"][aria-selected="true"] {
+  color: var(--three-blue);
+}
+
+a:hover {
+  color: var(--dsw-alias-link);
+}
+
+/* 窗口底部那条用量纸条：给它一道细边，别让它像另一套界面的白条。 */
+[data-dsh-plugin="usage"] {
+  border-top: .5px solid var(--three-edge);
+  background-color: rgba(250, 252, 255, .38);
+}
+
+body[data-ds-dark-theme] [data-dsh-plugin="usage"] {
+  background-color: rgba(14, 19, 38, .44);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: var(--dsh-scrollbar-thumb);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--dsh-scrollbar-thumb-hover);
+}
+
+/* 一次性的弹入：只播一次，不进循环，也不挂在常驻层上。 */
+@keyframes three-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [role="menu"],
+  [role="listbox"] {
+    animation: none;
+  }
+
+  [data-dsh-part="new-session"],
+  :is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) [role="treeitem"],
+  :is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) [role="treeitem"]::before,
+  [data-composer-card="true"],
+  [data-composer-card="true"]::before,
+  [role="menuitem"],
+  [role="option"] {
+    transition: none;
+  }
+
+  [data-dsh-part="new-session"]:hover {
+    transform: none;
+  }
+
+  [data-composer-card="true"]::before {
+    transform: none;
+  }
+}

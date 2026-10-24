@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schemas.linxin666.org/dsh-skin/v2.json",
+  "skinManifestVersion": 2,
+  "id": "tricolour-sky",
+  "name": "三色晴空",
+  "nameEn": "Tricolour Sky",
+  "author": "自制（本机）",
+  "tagline": "《三色绘恋》晴空插画 · 群青 / 藤黄 / 紫 三色 · 画布纸质面板",
+  "description": "以《三色绘恋》那张蓝天白云与两位少女的插画为底：浅色模式是原图的晴空，深色模式是同一构图入夜——天空沉成靛紫，画架下那摊藤黄化成地平线上的一层暖光。面板不做玻璃，做纸：近实的画布白、细墨边、内高光，没有大范围模糊，叠在插画上像一页摊开的画册。整套配色只用三种颜料——群青是主色（按钮、链接、聚焦环），藤黄是标记色（三色记号、聚焦时输入卡底边那道彩线），紫是注脚色（行内代码、引用、用户气泡）。侧边栏左缘一道两像素的「书口刷色」，竖着排三色；会话标题右侧一枚三色小样；侧栏里选中的那一行前面立着三根长短不一的三色颜料条。纯 CSS + 图片资产，无 hooks。",
+  "attribution": "背景插画：《三色绘恋》，由用户提供；夜色版本由该图本地调色派生。样式代码本机自制。",
+  "tags": [
+    "anime",
+    "sky",
+    "tricolour",
+    "blue",
+    "gold",
+    "violet",
+    "paper",
+    "canvas"
+  ],
+  "accent": "#2f5c9e",
+  "order": 45,
+  "version": "1.0.0",
+  "preview": {
+    "light": "preview/light.jpg",
+    "dark": "preview/dark.jpg"
+  },
+  "contributes": {
+    "stylesheet": "skin.css",
+    "patches": "patches.css",
+    "backgroundMedia": {
+      "light": {
+        "type": "image",
+        "src": "assets/bg-day.webp",
+        "scrim": "linear-gradient(180deg, rgba(246, 249, 253, 0.04) 0%, rgba(243, 247, 252, 0.09) 58%, rgba(238, 243, 250, 0.14) 100%)"
+      },
+      "dark": {
+        "type": "image",
+        "src": "assets/bg-dusk.webp",
+        "scrim": "linear-gradient(180deg, rgba(11, 15, 32, 0.26) 0%, rgba(13, 17, 35, 0.30) 55%, rgba(16, 21, 40, 0.36) 100%)"
+      }
+    }
+  }
+}
