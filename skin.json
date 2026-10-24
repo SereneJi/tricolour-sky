@@ -20,7 +20,7 @@
   ],
   "accent": "#2f5c9e",
   "order": 45,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "preview": {
     "light": "preview/light.jpg",
     "dark": "preview/dark.jpg"

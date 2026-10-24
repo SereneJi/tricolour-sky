@@ -120,6 +120,17 @@ body[data-ds-dark-theme] [data-dsh-surface="conversation"] {
   background-image: linear-gradient(90deg, rgba(9, 13, 30, .24) 0%, rgba(9, 13, 30, .19) 54%, rgba(9, 13, 30, .04) 80%, rgba(9, 13, 30, 0) 100%);
 }
 
+/* 会话列左上角那道弧：应用在 Windows 标题栏模式下给整列一个 16px 圆角
+ * （`[data-windows-titlebar] .mP3x-q_centerCol{border-radius:16px 0 0 0}`），
+ * 本意是「侧栏旁边垫进来一张纸」。但这套皮肤给窗口底板顶部压了一道白雾
+ * （原图上沿是近黑的蓝天，不压就压不住深墨标题），圆角一裁，
+ * 露出来的正好是雾最亮的那一段——角上便多出一块亮三角，像纸角没对齐。
+ * 这里抹平：会话列的上沿、左沿都走直边，与侧栏分隔线、与标题行对齐；
+ * 整套造型本来就是「直边 + 细墨边」，没有第二个圆角部件。 */
+[data-windows-titlebar] [class*="centerCol"] {
+  border-radius: 0 !important;
+}
+
 
 /* 环境光层本身要沉到正文之下。
  * 皮肤中心把它挂在 z-index:30——那是"盖在所有面板之上"的位置，
