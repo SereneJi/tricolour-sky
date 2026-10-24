@@ -295,7 +295,7 @@ body[data-ds-dark-theme] [data-dsh-surface="session-header"]::after {
   backdrop-filter: blur(8px) saturate(112%);
 }
 
-[role="tooltip"] :is(kbd, [class*="_key_"]) {
+[role="tooltip"] :is(kbd, [class*="_key_"], [class$="_key"]) {
   border: 1px solid rgba(255, 255, 255, .18);
   border-radius: 4px;
   background-color: var(--dsw-alias-tooltip-key-bg, rgba(255, 255, 255, .13));
@@ -468,6 +468,33 @@ body[data-ds-dark-theme] [data-plugin-panel] li:hover {
 
 [data-dsh-surface="settings"] {
   border-radius: var(--dsw-radius-panel);
+}
+
+/* 插件设置卡的「保存 / 取消」：组件把底色钉成 label-primary（墨）、字色钉成 bg-layer-3（纸），
+ * 禁用时再整体 opacity:.4 —— 底和字一起被洗淡，浅色下就只剩一块灰、字没了
+ * （复现页 qa/btn-repro.html）。这里接管：底走本皮肤的主色，禁用态不洗透明度，
+ * 只把底换成压过一档的那支，字保持主墨，两个模式都认得出。 */
+[class*="_save"] {
+  background: var(--dsw-alias-button-primary-fill) !important;
+  color: var(--dsw-alias-label-primary-foreground) !important;
+  border-color: transparent !important;
+}
+
+[class*="_save"]:not(:disabled):hover {
+  background: var(--dsw-alias-button-primary-hover, var(--dsw-alias-button-primary-fill)) !important;
+}
+
+[class*="_save"]:disabled {
+  background: var(--dsw-alias-button-primary-dimmed) !important;
+  color: var(--dsw-alias-label-primary) !important;
+  opacity: 1 !important;
+  cursor: default;
+}
+
+[class*="_discard"]:disabled {
+  color: var(--dsw-alias-label-dimmed) !important;
+  opacity: 1 !important;
+  cursor: default;
 }
 
 [role="tab"][aria-selected="true"] {
