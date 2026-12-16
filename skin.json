@@ -4,26 +4,25 @@
   "id": "tricolour-sky",
   "name": "三色晴空",
   "nameEn": "Tricolour Sky",
-  "author": "自制（本机）",
-  "tagline": "《三色绘恋》晴空插画 · 群青 / 藤黄 / 紫 三色 · 画布纸质面板",
-  "description": "以《三色绘恋》那张蓝天白云与两位少女的插画为底：浅色模式是原图的晴空，深色模式是同一构图入夜——天空沉成靛紫，画架下那摊藤黄化成地平线上的一层暖光。面板不做玻璃，做纸：近实的画布白、细墨边、内高光，没有大范围模糊，叠在插画上像一页摊开的画册。整套配色只用三种颜料——群青是主色（按钮、链接、聚焦环），藤黄是标记色（三色记号、聚焦时输入卡底边那道彩线），紫是注脚色（行内代码、引用、用户气泡）。侧边栏左缘一道两像素的「书口刷色」，竖着排三色；会话标题右侧一枚三色小样；侧栏里选中的那一行前面立着三根长短不一的三色颜料条。纯 CSS + 图片资产，无 hooks。",
-  "attribution": "背景插画：《三色绘恋》，由用户提供；夜色版本由该图本地调色派生。样式代码本机自制。",
+  "author": "SereneJi",
+  "version": "1.0.3",
+  "tagline": "晴空蓝 × 墨窗夜 · 清亮双主题 · 琥珀微光",
+  "description": "以两张插画为壁纸的双主题皮肤：亮色「晴空」是白昼蓝天与少女，清亮天光；暗色「墨窗」是窗边教室，墨蓝夜色。侧栏是清亮的蓝白 / 沉静墨蓝，新会话按钮用晴空蓝 / 月光蓝，选中的工作区与焦点处有一点琥珀微光。两套配色共用同一套结构，白天清亮，入夜安静。纯 CSS + 图片资产，无 hooks。",
+  "attribution": "背景插画：两张插画均由主题作者提供，原图版权归原作者所有。样式代码：SereneJi。",
   "tags": [
     "anime",
     "sky",
-    "tricolour",
     "blue",
-    "gold",
-    "violet",
-    "paper",
-    "canvas"
+    "amber",
+    "light",
+    "dark",
+    "dual"
   ],
-  "accent": "#2f5c9e",
+  "accent": "#26689E",
   "order": 45,
-  "version": "1.0.2",
   "preview": {
-    "light": "preview/light.jpg",
-    "dark": "preview/dark.jpg"
+    "light": "preview/light.webp",
+    "dark": "preview/dark.webp"
   },
   "contributes": {
     "stylesheet": "skin.css",
@@ -31,13 +30,13 @@
     "backgroundMedia": {
       "light": {
         "type": "image",
-        "src": "assets/bg-day.webp",
-        "scrim": "linear-gradient(180deg, rgba(246, 249, 253, 0.04) 0%, rgba(243, 247, 252, 0.09) 58%, rgba(238, 243, 250, 0.14) 100%)"
+        "src": "assets/bg-light.webp",
+        "scrim": "radial-gradient(ellipse 48% 25% at 53.5% 41%, rgba(250,253,255,.66) 0%, rgba(250,253,255,.46) 36%, rgba(250,253,255,.15) 58%, rgba(250,253,255,0) 76%), linear-gradient(180deg, rgba(250,253,255,.06), rgba(247,251,254,.02) 45%, rgba(250,253,255,.08))"
       },
       "dark": {
         "type": "image",
-        "src": "assets/bg-dusk.webp",
-        "scrim": "linear-gradient(180deg, rgba(11, 15, 32, 0.26) 0%, rgba(13, 17, 35, 0.30) 55%, rgba(16, 21, 40, 0.36) 100%)"
+        "src": "assets/bg-dark.webp",
+        "scrim": "linear-gradient(180deg, rgba(8,12,21,.36), rgba(10,15,25,.16) 38%, rgba(8,11,19,.44))"
       }
     }
   }
