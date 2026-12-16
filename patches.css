@@ -9,7 +9,6 @@
   --ts-gold: #D99A3A;
   --ts-gold-glow: rgba(217, 154, 58, 0.35);
   --ts-sidebar-edge: rgba(255, 255, 255, 0.62);
-  --ts-sidebar-wash: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 170px);
   --ts-sidebar-tint: #DCEBFA;
   --ts-new-fg: #F7FBFF;
   --ts-new-bg: linear-gradient(180deg, #3178B1 0%, #246192 100%);
@@ -30,13 +29,19 @@
   --ts-focus-ring: #2B74AE;
 }
 
+/* 遮罩值写在 body 上，侧栏底色也必须在 body 这一层求值；
+   放在 :root 会先按 html 上缺省的 0 算成固定值，滑杆就带不动它。 */
+body {
+  --ts-sidebar-fill: rgba(234, 244, 252, calc(var(--dsw-skin-scrim, 0) * 0.24));
+}
+
 body[data-ds-dark-theme] {
   --ts-focus-warm: #D7A67F;
   --ts-focus-warm-glow: rgba(215, 166, 127, 0.22);
   --ts-gold: #D3A179;
   --ts-gold-glow: rgba(211, 161, 121, 0.38);
   --ts-sidebar-edge: rgba(170, 192, 232, 0.12);
-  --ts-sidebar-wash: linear-gradient(180deg, rgba(150, 178, 230, 0.07) 0%, rgba(150, 178, 230, 0) 170px);
+  --ts-sidebar-fill: rgba(18, 21, 32, calc(var(--dsw-skin-scrim, 0) * 0.28));
   --ts-sidebar-tint: #131825;
   --ts-new-fg: #132033;
   --ts-new-bg: linear-gradient(180deg, #A6C5F4 0%, #82A9E6 100%);
@@ -72,30 +77,56 @@ body[data-ds-dark-theme] {
   outline-offset: 2px;
 }
 
-/* —— 侧栏：玻璃 + 斜向天光 ——
-   玻璃层放在 ::before 上，不能直接给侧栏本体设 backdrop-filter。
-   那会让侧栏成为 position:fixed 的后代的包含块：标题栏里的
-   侧栏切换 / 新会话按钮被整体往下推 40px；收起后它们还会被
-   主内容压住而看不见。::before 不参与布局，也不建立包含块，
-   按钮留在原来的位置，收起态仍浮在左上角。 */
+/* —— 侧栏：透光玻璃 ——
+   玻璃层放在外层 [data-pane="sidebar"] 的 ::before 上，不能直接
+   给侧栏本体设 backdrop-filter：那会让侧栏成为 position:fixed
+   后代的包含块，标题栏里的侧栏切换 / 新会话按钮会被往下推 40px，
+   收起后还会被主内容压住。::before 不参与布局，也不建立包含块，
+   按钮留在原位，收起态仍浮在左上角。
+   外层保持 z-index:0 建立层叠上下文，让 z-index:-1 的玻璃层位于
+   本体内容之后、壁纸之前。
+   注意 DSH 侧栏有两层容器：外层 [data-pane="sidebar"] 和内层
+   [data-dsh-surface="sidebar"]（display:contents）。此前用 :is()
+   同时命中两者并各生成一个 ::before，再加上内层根节点自带的
+   侧栏底色，同一块玻璃叠了三层，真机看起来就是一块不透明的
+   纯色板。因此玻璃只保留外层这一层；关闭内层伪元素，并把内层
+   根节点的原生底色设为透明。
+   默认遮罩值为 0：玻璃只保留模糊，不再叠底色或顶部渐变，与
+   README 预览的透光效果一致。只有遮罩滑杆调高时，独立的
+   --ts-sidebar-fill 才随 --dsw-skin-scrim 略微加色。不要直接清空
+   --dsw-specific-sidebar-fill：DSH 还把它用于拖拽预览、标题栏等
+   其它部件，那些地方保持原本的半透明底。 */
 :is([data-dsh-surface="sidebar"], [data-pane="sidebar"]) {
   position: relative;
+  z-index: 0;
   background: transparent !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   border-right: 1px solid var(--ts-sidebar-edge);
 }
 
-:is([data-dsh-surface="sidebar"], [data-pane="sidebar"])::before {
+[data-pane="sidebar"]::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: var(--dsw-specific-sidebar-fill);
-  background-image: var(--ts-sidebar-wash);
+  background-color: var(--ts-sidebar-fill);
   -webkit-backdrop-filter: blur(24px) saturate(1.12);
   backdrop-filter: blur(24px) saturate(1.12);
+}
+
+[data-dsh-surface="sidebar"]::before {
+  content: none !important;
+}
+
+[data-dsh-surface="sidebar"] > div[class*="_root"] {
+  background: transparent !important;
+}
+
+/* 滚动区底部的淡出也跟随玻璃底色；默认透明时不再留下深色渐变。 */
+[data-dsh-surface="sidebar"] [class*="_scrollFade"] {
+  background-image: linear-gradient(to bottom, transparent, var(--ts-sidebar-fill));
 }
 
 /* 侧栏会话行：圆角、悬停、金色选中指示条 */
